@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZORBOX - The Best Malware Analysis Platform</title>
+    <meta
+      name="description"
+      content="ZORBOX - Advanced Malware Analysis Platform"
+    />
+    <meta name="csrf-token" content="" />
+    <!-- Content Security Policy -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; connect-src 'self' http://localhost:* http://127.0.0.1:* http://192.168.*:*;"
+    />
+    <!-- External CSS (will be loaded with fallback) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      onerror="console.warn('Font Awesome CDN failed')"
+    />
+    <link rel="stylesheet" href="/static/css/main.css" />
+    <!-- External JavaScript modules (load in order) -->
+    <script src="/static/js/debug.js"></script>
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/csrf.js"></script>
+    <script src="/static/js/cdn-fallback.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/error-handler.js"></script>
+    <script src="/static/js/validation.js"></script>
+    <script src="/static/js/loading.js"></script>
+    <!-- Chart.js and DOMPurify will be loaded by cdn-fallback.js -->
+
+    <!-- Additional page-specific styles can go here -->
+  </head>
+
+  <body>
+    <a href="#mainContent" class="skip-link">Skip to main content</a>
+    <div class="app-container">
+      <nav class="sidebar">
+        <div class="sidebar-header">
+          <h1>ZORBOX</h1>
+          <p>Advanced Malware Analysis</p>
+        </div>
+        <ul class="nav-links">
+          <li>
+            <a href="#" data-section="reviews" class="nav-link"
+              ><i class="fas fa-star"></i> Reviews</a
+            >
+          </li>
+          <li>
+            <a href="#" data-section="dashboard" class="nav-link"
+              ><i class="fas fa-home"></i> Dashboard</a
+            >
+          </li>
+          <li>
+            <a href="#" data-section="file-analysis" class="nav-link"
+              ><i class="fas fa-upload"></i> File Analysis</a
+            >
+          </li>
+          <li>
+            <a href="#" data-section="url-analysis" class="nav-link"
+              ><i class="fas fa-globe"></i> URL Analysis</a
+            >
+          </li>
+          <li>
+            <a href="#" data-section="chat" class="nav-link"
+              ><i class="fas fa-comments"></i> AI Chat</a
+            >
+          </li>
+          <li>
+            <a href="#" data-section="api" class="nav-link"
+              ><i class="fas fa-plug"></i> REST API</a
+            >
+          </li>
+          <li>
+            <a href="#" data-section="history" class="nav-link"
+              ><i class="fas fa-history"></i> Analysis History</a
+            >
+          </li>
+          <li>
+            <a href="#" data-section="user-panel" class="nav-link"
+              ><i class="fas fa-user-cog"></i> User Panel</a
+            >
+          </li>
+          <li
+            style="
+              margin-top: 20px;
+              padding-top: 20px;
+              border-top: 1px solid rgba(0, 229, 255, 0.06);
+            "
+          >
+            <a
+              href="#"
+              id="logoutBtn"
+              class="nav-link"
+              style="
+                color: var(--danger);
+                cursor: pointer;
+                display: block;
+                padding: 12px 16px;
+                clip-path: var(--clip-badge);
+                transition: all 0.3s;
+              "
+            >
+              <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <main class="main-content" id="mainContent" role="main">
+        <div id="mainContentInner">
+          <div class="header">
+            <div>
+              <h2><i class="fas fa-shield-virus"></i> ZORBOX Dashboard</h2>
+              <p style="color: var(--text-muted); margin-top: 5px">
+                Advanced malware analysis and threat detection platform
+              </p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" onclick="location.reload()">
+                <i class="fas fa-sync-alt"></i> Refresh
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-content">
+                <div class="stat-info">
+                  <h3>Files Analyzed</h3>
+                  <div class="stat-number" id="totalFiles">0</div>
+                  <div class="stat-trend">
+                    <i class="fas fa-arrow-up"></i> 12% increase
+                  </div>
+                </div>
+                <div class="stat-icon">
+                  <i class="fas fa-file-alt"></i>
+                </div>
+              </div>
+            </div>
+            <div class="stat-card danger">
+              <div class="stat-content">
+                <div class="stat-info">
+                  <h3>Threats Detected</h3>
+                  <div class="stat-number" id="threatsFound">0</div>
+                  <div class="stat-trend down">
+                    <i class="fas fa-arrow-down"></i> 5% decrease
+                  </div>
+                </div>
+                <div class="stat-icon">
+                  <i class="fas fa-bug"></i>
+                </div>
+              </div>
+            </div>
+            <div class="stat-card warning">
+              <div class="stat-content">
+                <div class="stat-info">
+                  <h3>Suspicious Files</h3>
+                  <div class="stat-number" id="suspiciousFiles">0</div>
+                  <div class="stat-trend">
+                    <i class="fas fa-minus"></i> No change
+                  </div>
+                </div>
+                <div class="stat-icon">
+                  <i class="fas fa-exclamation-triangle"></i>
+                </div>
+              </div>
+            </div>
+            <div class="stat-card success">
+              <div class="stat-content">
+                <div class="stat-info">
+                  <h3>Clean Files</h3>
+                  <div class="stat-number" id="cleanFiles">0</div>
+                  <div class="stat-trend">
+                    <i class="fas fa-arrow-up"></i> 8% increase
+                  </div>
+                </div>
+                <div class="stat-icon">
+                  <i class="fas fa-check-circle"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="upload-container">
+            <div class="tabs">
+              <button class="tab active" onclick="switchTab('file-tab', event)">
+                <i class="fas fa-file-upload"></i> File Upload
+              </button>
+              <button class="tab" onclick="switchTab('url-tab', event)">
+                <i class="fas fa-globe"></i> URL Analysis
+              </button>
+              <button class="tab" onclick="switchTab('batch-tab', event)">
+                <i class="fas fa-layer-group"></i> Batch Analysis
+              </button>
+            </div>
+
+            <div id="alert" class="alert"></div>
+
+            <div id="file-tab" class="tab-content active">
+              <!-- Server Node Indicator -->
+              <div
+                style="
+                  margin-bottom: 25px;
+                  padding: 14px 24px;
+                  background: rgba(0, 229, 255, 0.06);
+                  border: 1px solid rgba(0, 229, 255, 0.25);
+                  clip-path: polygon(
+                    12px 0,
+                    100% 0,
+                    100% calc(100% - 12px),
+                    calc(100% - 12px) 100%,
+                    0 100%,
+                    0 12px
+                  );
+                  display: flex;
+                  align-items: center;
+                  gap: 14px;
+                  font-family:
+                    &quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, monospace;
+                "
+              >
+                <i
+                  class="fas fa-server"
+                  style="color: var(--primary); font-size: 1.3rem"
+                ></i>
+                <span
+                  style="
+                    color: var(--primary-light);
+                    font-weight: 700;
+                    letter-spacing: 2px;
+                    font-size: 0.95rem;
+                  "
+                >
+                  SERVER_NODE: BAKU, AZERBAIJAN
+                </span>
+                <span
+                  style="
+                    margin-left: auto;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    color: #4caf50;
+                    font-size: 0.85rem;
+                  "
+                >
+                  <span
+                    style="
+                      width: 8px;
+                      height: 8px;
+                      background: #4caf50;
+                      border-radius: 50%;
+                      display: inline-block;
+                      animation: pulse 2s infinite;
+                    "
+                  ></span>
+                  ONLINE
+                </span>
+              </div>
+
+              <div class="upload-area" id="dropZone" style="position: relative">
+                <div class="upload-icon">
+                  <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <div class="upload-text">
+                  <h3>Drag & Drop Files to Analyze</h3>
+                  <p>Supports executables, scripts, documents, and archives</p>
+                  <button
+                    class="btn btn-primary"
+                    id="browseBtn"
+                    onclick="checkModeBeforeBrowse()"
+                  >
+                    <i class="fas fa-folder-open"></i> Browse Files
+                  </button>
+                </div>
+                <input
+                  type="file"
+                  id="fileInput"
+                  class="file-input"
+                  onchange="handleFileSelect(this.files)"
+                />
+              </div>
+
+              <div
+                id="passwordSection"
+                class="password-section"
+                style="display: none"
+              >
+                <div class="form-group">
+                  <label class="form-label"
+                    ><i class="fas fa-lock"></i> Archive Password (if
+                    encrypted)</label
+                  >
+                  <input
+                    type="text"
+                    id="filePassword"
+                    class="form-input"
+                    placeholder="Enter password for encrypted archive..."
+                  />
+                </div>
+                <button class="btn btn-primary" onclick="analyzeFile()">
+                  <i class="fas fa-search"></i> Start Advanced Analysis
+                </button>
+              </div>
+            </div>
+
+            <div id="url-tab" class="tab-content">
+              <!-- Server Node Indicator -->
+              <div
+                style="
+                  margin-bottom: 25px;
+                  padding: 14px 24px;
+                  background: rgba(0, 229, 255, 0.06);
+                  border: 1px solid rgba(0, 229, 255, 0.25);
+                  clip-path: polygon(
+                    12px 0,
+                    100% 0,
+                    100% calc(100% - 12px),
+                    calc(100% - 12px) 100%,
+                    0 100%,
+                    0 12px
+                  );
+                  display: flex;
+                  align-items: center;
+                  gap: 14px;
+                  font-family:
+                    &quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, monospace;
+                "
+              >
+                <i
+                  class="fas fa-server"
+                  style="color: var(--primary); font-size: 1.3rem"
+                ></i>
+                <span
+                  style="
+                    color: var(--primary-light);
+                    font-weight: 700;
+                    letter-spacing: 2px;
+                    font-size: 0.95rem;
+                  "
+                >
+                  SERVER_NODE: BAKU, AZERBAIJAN
+                </span>
+                <span
+                  style="
+                    margin-left: auto;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    color: #4caf50;
+                    font-size: 0.85rem;
+                  "
+                >
+                  <span
+                    style="
+                      width: 8px;
+                      height: 8px;
+                      background: #4caf50;
+                      border-radius: 50%;
+                      display: inline-block;
+                      animation: pulse 2s infinite;
+                    "
+                  ></span>
+                  ONLINE
+                </span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label"
+                  ><i class="fas fa-link"></i> File URL</label
+                >
+                <input
+                  type="url"
+                  id="fileUrl"
+                  class="form-input"
+                  placeholder="https://example.com/suspicious-file.exe"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label"
+                  ><i class="fas fa-lock"></i> Archive Password (if
+                  encrypted)</label
+                >
+                <input
+                  type="text"
+                  id="urlPassword"
+                  class="form-input"
+                  placeholder="Enter password for encrypted archive..."
+                />
+              </div>
+              <button
+                class="btn btn-primary"
+                id="urlAnalyzeBtn"
+                onclick="analyzeUrl()"
+              >
+                <i class="fas fa-download"></i> Download & Analyze
+              </button>
+            </div>
+
+            <div id="batch-tab" class="tab-content">
+              <div class="upload-area">
+                <div class="upload-icon">
+                  <i class="fas fa-layer-group"></i>
+                </div>
+                <div class="upload-text">
+                  <h3>Batch File Analysis</h3>
+                  <p>Upload multiple files for comprehensive analysis</p>
+                  <button class="btn btn-primary">
+                    <i class="fas fa-folder-open"></i> Select Multiple Files
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="supported-files">
+              <p style="color: var(--text-muted); margin-bottom: 10px">
+                <strong>Supported File Types:</strong>
+              </p>
+              <div class="file-tags">
+                <span class="file-tag">.exe</span>
+                <span class="file-tag">.dll</span>
+                <span class="file-tag">.ps1</span>
+                <span class="file-tag">.js</span>
+                <span class="file-tag">.vbs</span>
+                <span class="file-tag">.bat</span>
+                <span class="file-tag">.cmd</span>
+                <span class="file-tag">.elf</span>
+                <span class="file-tag">.py</span>
+                <span class="file-tag">.jar</span>
+                <span class="file-tag">.apk</span>
+                <span class="file-tag">.zip</span>
+                <span class="file-tag">.rar</span>
+                <span class="file-tag">.7z</span>
+                <span class="file-tag">.pdf</span>
+                <span class="file-tag">.docx</span>
+                <span class="file-tag">.xls</span>
+                <span class="file-tag">.ppt</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div class="loading-content">
+              <h3>Advanced Static Analysis in Progress</h3>
+              <p>
+                Scanning for malware patterns, encoded payloads, and suspicious
+                behavior
+              </p>
+            </div>
+
+            <div class="progress-container">
+              <div class="progress-bar" id="analysisProgressBar"></div>
+            </div>
+            <div
+              id="analysisProgressText"
+              style="
+                margin-top: 10px;
+                font-weight: 700;
+                color: var(--primary-light);
+                font-size: 1.1rem;
+              "
+            >
+              0%
+            </div>
+
+            <div class="loading-steps">
+              <div class="loading-step active" id="step-code">
+                <i class="fas fa-code"></i>
+                <p>Code Analysis</p>
+              </div>
+              <div class="loading-step" id="step-threats">
+                <i class="fas fa-shield-alt"></i>
+                <p>Threat Detection</p>
+              </div>
+              <div class="loading-step" id="step-behavior">
+                <i class="fas fa-chart-bar"></i>
+                <p>Behavior Analysis</p>
+              </div>
+              <div class="loading-step" id="step-risk">
+                <i class="fas fa-flag"></i>
+                <p>Risk Assessment</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="results-container" id="resultsContainer"></div>
+        </div>
+      </main>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+  </body>
+</html>

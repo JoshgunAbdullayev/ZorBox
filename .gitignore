@@ -1,0 +1,39 @@
+# --- Python Standartları ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+.env
+
+# --- ZorBox Xüsusi (Məxfilik üçün Kritik) ---
+# Yüklənən fayllar (Serverdə qalmamalıdır)
+uploads/
+LogsFiles/
+
+# Analiz Nəticələri (GitHub-da olmamalıdır)
+results/
+*.json
+*.pdf
+
+# Verilənlər Bazası (User datası)
+chat_db
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3
+
+# --- Sistem Faylları ---
+.DS_Store
+Thumbs.db
+
+# --- Loglar ---
+*.log
+logs/
+.aider*
+
+# Internal audit pending relocation
+/backend/SECURITY_AUDIT_REPORT.md

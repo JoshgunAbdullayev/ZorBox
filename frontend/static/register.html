@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register - ZORBOX</title>
+    <meta
+      name="description"
+      content="Register for ZORBOX - Advanced Malware Analysis Platform"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/static/css/main.css" />
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/error-handler.js"></script>
+    <script src="/static/js/validation.js"></script>
+    <style>
+      /* ── Auth Page Overrides ── */
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        padding-top: 92px;
+      }
+
+      /* ── Navbar (matches landing) ── */
+      .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: 0 48px;
+        height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(6, 9, 15, 0.82);
+        backdrop-filter: blur(24px) saturate(1.4);
+        border-bottom: 1px solid rgba(0, 229, 255, 0.06);
+        z-index: 1000;
+      }
+
+      .navbar .nav-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        font-size: 1.35rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+
+      .navbar .nav-logo-icon {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--gradient-primary);
+        color: var(--bg-primary);
+        font-size: 1.1rem;
+      }
+
+      .navbar .nav-logo-text {
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .navbar .nav-buttons {
+        display: flex;
+        gap: 12px;
+      }
+
+      .navbar .nav-btn {
+        padding: 10px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.25s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-family: var(--sans);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .navbar .nav-btn-primary {
+        background: var(--gradient-primary);
+        color: var(--bg-primary);
+        font-weight: 700;
+        box-shadow: 0 4px 20px rgba(0, 229, 255, 0.25);
+      }
+
+      .navbar .nav-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--glow);
+      }
+
+      .navbar .nav-btn-outline {
+        background: transparent;
+        color: var(--text);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .navbar .nav-btn-outline:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(0, 229, 255, 0.25);
+        color: var(--white);
+      }
+
+      /* ── Register Container ── */
+      .register-container {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 520px;
+      }
+
+      .register-card {
+        background: var(--bg-card);
+        backdrop-filter: blur(24px) saturate(1.2);
+        border: 1px solid rgba(0, 229, 255, 0.08);
+        border-radius: var(--radius);
+        padding: 44px 40px;
+        box-shadow: var(--shadow-lg);
+        animation: cardReveal 0.6s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .register-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--gradient-primary);
+      }
+
+      @keyframes cardReveal {
+        from {
+          opacity: 0;
+          transform: translateY(24px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .register-header {
+        text-align: center;
+        margin-bottom: 32px;
+      }
+
+      .register-header .logo {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 18px;
+        background: var(--gradient-primary);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: var(--bg-primary);
+        box-shadow: 0 8px 32px rgba(0, 229, 255, 0.25);
+      }
+
+      .register-header h1 {
+        font-size: 1.7rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 8px;
+      }
+
+      .register-header p {
+        font-family: var(--mono);
+        color: var(--text-muted);
+        font-size: 0.82rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+
+      /* ── Auth form overrides ── */
+      .form-group {
+        margin-bottom: 18px;
+        position: relative;
+      }
+
+      .form-label .required {
+        color: var(--red);
+        margin-left: 4px;
+      }
+
+      .input-icon {
+        position: relative;
+      }
+
+      .input-icon i {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: color 0.25s ease;
+      }
+
+      .input-icon i:hover {
+        color: var(--accent);
+      }
+
+      .password-toggle {
+        cursor: pointer;
+      }
+
+      /* Password strength */
+      .password-strength {
+        margin-top: 8px;
+        font-size: 0.82rem;
+      }
+
+      .password-strength-bar {
+        height: 3px;
+        background: rgba(0, 229, 255, 0.08);
+        border-radius: 2px;
+        margin-top: 5px;
+        overflow: hidden;
+      }
+
+      .password-strength-fill {
+        height: 100%;
+        width: 0%;
+        transition: all 0.3s ease;
+        border-radius: 2px;
+      }
+
+      .password-strength-fill.weak {
+        width: 33%;
+        background: var(--red);
+      }
+
+      .password-strength-fill.medium {
+        width: 66%;
+        background: var(--yellow);
+      }
+
+      .password-strength-fill.strong {
+        width: 100%;
+        background: var(--green);
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+
+      .terms-checkbox {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 24px;
+        font-size: 0.88rem;
+        color: var(--text-muted);
+      }
+
+      .terms-checkbox input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin-top: 3px;
+        cursor: pointer;
+        accent-color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .terms-checkbox a {
+        color: var(--accent);
+        text-decoration: none;
+        transition: all 0.25s ease;
+      }
+
+      .terms-checkbox a:hover {
+        color: var(--primary-light);
+        text-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
+      }
+
+      /* Auth page button override */
+      .register-card .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 14px 24px;
+        font-size: 0.95rem;
+      }
+
+      .register-card .btn-primary:hover {
+        box-shadow: var(--glow);
+      }
+
+      .register-card .btn-primary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .login-link {
+        text-align: center;
+        margin-top: 28px;
+        padding-top: 28px;
+        border-top: 1px solid rgba(0, 229, 255, 0.06);
+        color: var(--text-muted);
+        font-size: 0.88rem;
+      }
+
+      .login-link a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.25s ease;
+      }
+
+      .login-link a:hover {
+        color: var(--primary-light);
+        text-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
+      }
+
+      /* Auth loading override */
+      .register-card .loading {
+        display: none;
+        text-align: center;
+        padding: 20px;
+        margin: 0;
+        background: transparent;
+        border: none;
+        backdrop-filter: none;
+      }
+
+      .register-card .loading.show {
+        display: block;
+      }
+
+      .register-card .spinner {
+        width: 40px;
+        height: 40px;
+        border-width: 3px;
+      }
+
+      /* ── Responsive ── */
+      @media (max-width: 768px) {
+        .navbar {
+          padding: 0 20px;
+        }
+        .navbar .nav-btn {
+          padding: 8px 18px;
+          font-size: 0.85rem;
+        }
+        .register-card {
+          padding: 36px 28px;
+        }
+        .register-header h1 {
+          font-size: 1.4rem;
+        }
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .navbar .nav-logo-text {
+          display: none;
+        }
+        .register-container {
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+      <a href="/" class="nav-logo">
+        <div class="nav-logo-icon"><i class="fas fa-shield-virus"></i></div>
+        <span class="nav-logo-text">ZORBOX</span>
+      </a>
+      <div class="nav-buttons">
+        <a href="login.html" class="nav-btn nav-btn-outline">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </a>
+        <a href="register.html" class="nav-btn nav-btn-primary">
+          <i class="fas fa-user-plus"></i> Register
+        </a>
+      </div>
+    </nav>
+
+    <div class="register-container">
+      <div class="register-card">
+        <div class="register-header">
+          <div class="logo">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <h1>Create Account</h1>
+          <p>Secure Registration Gateway</p>
+        </div>
+        <div id="alert" class="alert"></div>
+        <form id="registerForm" onsubmit="handleRegister(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="firstName">
+                <i class="fas fa-user"></i>
+                First Name <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="firstName"
+                class="form-input"
+                placeholder="John"
+                required
+                autocomplete="given-name"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lastName">
+                <i class="fas fa-user"></i>
+                Last Name <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="lastName"
+                class="form-input"
+                placeholder="Doe"
+                required
+                autocomplete="family-name"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="email">
+              <i class="fas fa-envelope"></i>
+              Email Address <span class="required">*</span>
+            </label>
+            <input
+              type="email"
+              id="email"
+              class="form-input"
+              placeholder="john.doe@example.com"
+              required
+              autocomplete="email"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="password">
+              <i class="fas fa-lock"></i>
+              Password <span class="required">*</span>
+            </label>
+            <div class="input-icon">
+              <input
+                type="password"
+                id="password"
+                class="form-input"
+                placeholder="Create a strong password"
+                required
+                autocomplete="new-password"
+                oninput="checkPasswordStrength(this.value)"
+              />
+              <i
+                class="fas fa-eye password-toggle"
+                onclick="togglePassword('password')"
+              ></i>
+            </div>
+            <div class="password-strength" id="passwordStrength">
+              <div class="password-strength-bar">
+                <div
+                  class="password-strength-fill"
+                  id="passwordStrengthFill"
+                ></div>
+              </div>
+              <span id="passwordStrengthText"></span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="confirmPassword">
+              <i class="fas fa-lock"></i>
+              Confirm Password <span class="required">*</span>
+            </label>
+            <div class="input-icon">
+              <input
+                type="password"
+                id="confirmPassword"
+                class="form-input"
+                placeholder="Confirm your password"
+                required
+                autocomplete="new-password"
+                oninput="checkPasswordMatch()"
+              />
+              <i
+                class="fas fa-eye password-toggle"
+                onclick="togglePassword('confirmPassword')"
+              ></i>
+            </div>
+            <span
+              id="passwordMatch"
+              style="display: none; font-size: 0.85rem; margin-top: 5px"
+            ></span>
+          </div>
+          <div class="terms-checkbox">
+            <input type="checkbox" id="terms" required />
+            <label for="terms">
+              I agree to the
+              <a href="#" onclick="event.preventDefault()">Terms of Service</a>
+              and
+              <a href="#" onclick="event.preventDefault()">Privacy Policy</a>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary" id="registerBtn">
+            <i class="fas fa-user-plus"></i>
+            <span>Create Account</span>
+          </button>
+          <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Creating account...</p>
+          </div>
+        </form>
+        <div class="login-link">
+          Already have an account? <a href="login.html">Sign in</a>
+        </div>
+      </div>
+    </div>
+    <script>
+      const API_BASE = "http://localhost:8000/api";
+      function togglePassword(inputId) {
+        const input = document.getElementById(inputId);
+        const icon = input.nextElementSibling;
+
+        if (input.type === "password") {
+          input.type = "text";
+          icon.classList.remove("fa-eye");
+          icon.classList.add("fa-eye-slash");
+        } else {
+          input.type = "password";
+          icon.classList.remove("fa-eye-slash");
+          icon.classList.add("fa-eye");
+        }
+      }
+      function checkPasswordStrength(password) {
+        const strengthFill = document.getElementById("passwordStrengthFill");
+        const strengthText = document.getElementById("passwordStrengthText");
+
+        if (!password) {
+          strengthFill.className = "password-strength-fill";
+          strengthFill.style.width = "0%";
+          strengthText.textContent = "";
+          return;
+        }
+        let strength = 0;
+        let feedback = [];
+        if (password.length >= 8) strength++;
+        else feedback.push("at least 8 characters");
+        if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+        else feedback.push("uppercase and lowercase letters");
+        if (/[0-9]/.test(password)) strength++;
+        else feedback.push("numbers");
+        if (/[^a-zA-Z0-9]/.test(password)) strength++;
+        else feedback.push("special characters");
+        if (strength <= 1) {
+          strengthFill.className = "password-strength-fill weak";
+          strengthText.textContent = "Weak password";
+          strengthText.style.color = "var(--danger)";
+        } else if (strength === 2) {
+          strengthFill.className = "password-strength-fill medium";
+          strengthText.textContent = "Medium password";
+          strengthText.style.color = "var(--warning)";
+        } else {
+          strengthFill.className = "password-strength-fill strong";
+          strengthText.textContent = "Strong password";
+          strengthText.style.color = "var(--success)";
+        }
+      }
+      function checkPasswordMatch() {
+        const password = document.getElementById("password").value;
+        const confirmPassword =
+          document.getElementById("confirmPassword").value;
+        const matchSpan = document.getElementById("passwordMatch");
+        if (!confirmPassword) {
+          matchSpan.style.display = "none";
+          return;
+        }
+        matchSpan.style.display = "block";
+        if (password === confirmPassword) {
+          matchSpan.textContent = "✓ Passwords match";
+          matchSpan.style.color = "var(--success)";
+        } else {
+          matchSpan.textContent = "✗ Passwords do not match";
+          matchSpan.style.color = "var(--danger)";
+        }
+      }
+      function showAlert(message, type) {
+        const alert = document.getElementById("alert");
+        alert.textContent = message;
+        alert.className = `alert alert-${type} show`;
+
+        setTimeout(() => {
+          alert.classList.remove("show");
+        }, 5000);
+      }
+      function validateForm() {
+        const firstName = document.getElementById("firstName").value.trim();
+        const lastName = document.getElementById("lastName").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const confirmPassword =
+          document.getElementById("confirmPassword").value;
+        const terms = document.getElementById("terms").checked;
+        if (!firstName || !lastName) {
+          showAlert("Please enter your full name", "error");
+          return false;
+        }
+        if (!email || !email.includes("@")) {
+          showAlert("Please enter a valid email address", "error");
+          return false;
+        }
+        if (password.length < 8) {
+          showAlert("Password must be at least 8 characters long", "error");
+          return false;
+        }
+        if (password !== confirmPassword) {
+          showAlert("Passwords do not match", "error");
+          return false;
+        }
+        if (!terms) {
+          showAlert(
+            "Please accept the Terms of Service and Privacy Policy",
+            "error",
+          );
+          return false;
+        }
+        return true;
+      }
+      async function handleRegister(event) {
+        event.preventDefault();
+
+        if (!validateForm()) {
+          return;
+        }
+        const firstName = document.getElementById("firstName").value.trim();
+        const lastName = document.getElementById("lastName").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        const registerBtn = document.getElementById("registerBtn");
+        const loading = document.getElementById("loading");
+
+        registerBtn.style.display = "none";
+        loading.classList.add("show");
+
+        try {
+          const formData = new FormData();
+          formData.append("first_name", firstName);
+          formData.append("last_name", lastName);
+          formData.append("email", email);
+          formData.append("password", password);
+
+          const response = await fetch(`${API_BASE}/auth/register`, {
+            method: "POST",
+            body: formData,
+          });
+
+          let result;
+          try {
+            result = await response.json();
+          } catch (jsonError) {
+            throw new Error(
+              `Server error: ${response.status} ${response.statusText}`,
+            );
+          }
+
+          if (response.ok) {
+            showAlert(
+              "Account created successfully! Redirecting to app...",
+              "success",
+            );
+
+            // Redirect to app page after 2 seconds
+            setTimeout(() => {
+              window.location.href = "app.html";
+            }, 2000);
+          } else {
+            const errorMsg =
+              result.detail ||
+              result.message ||
+              `Registration failed (${response.status})`;
+            throw new Error(errorMsg);
+          }
+        } catch (error) {
+          console.error("Registration error:", error);
+          let errorMessage = "Registration failed. Please try again.";
+
+          if (error.message) {
+            errorMessage = error.message;
+          } else if (
+            error instanceof TypeError &&
+            error.message.includes("fetch")
+          ) {
+            errorMessage =
+              "Network error. Please check your connection and try again.";
+          }
+
+          showAlert(errorMessage, "error");
+        } finally {
+          registerBtn.style.display = "flex";
+          loading.classList.remove("show");
+        }
+      }
+      // Check if user is already logged in
+      window.addEventListener("DOMContentLoaded", function () {
+        const token = localStorage.getItem("auth_token");
+        if (token) {
+          // Verify token is still valid
+          fetch(`${API_BASE}/auth/verify`, {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          })
+            .then((response) => {
+              if (response.ok) {
+                // Refresh the client-side cookie before navigating so the server
+                // can authenticate the browser's GET "/" (browsers send cookies,
+                // not Authorization headers, on plain navigation).
+                const maxAge = 30 * 24 * 60 * 60; // 30 days — matches JWT expiry
+                document.cookie = `auth_token=${token}; path=/; max-age=${maxAge}; SameSite=Lax`;
+                window.location.href = "app.html";
+              } else {
+                localStorage.removeItem("auth_token");
+                document.cookie =
+                  "auth_token=; path=/; max-age=0; SameSite=Lax";
+              }
+            })
+            .catch(() => {
+              localStorage.removeItem("auth_token");
+              document.cookie = "auth_token=; path=/; max-age=0; SameSite=Lax";
+            });
+        }
+      });
+    </script>
+  </body>
+</html>

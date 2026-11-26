@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - ZORBOX</title>
+    <meta
+      name="description"
+      content="Login to ZORBOX - Advanced Malware Analysis Platform"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="static/css/main.css" />
+    <script src="static/js/utils.js"></script>
+    <script src="static/js/auth.js"></script>
+    <script src="static/js/api.js"></script>
+    <script src="static/js/error-handler.js"></script>
+    <script src="static/js/validation.js"></script>
+    <style>
+      /* ── Auth Page Overrides ── */
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        padding-top: 92px;
+      }
+
+      /* ── Navbar (matches landing) ── */
+      .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: 0 48px;
+        height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(6, 9, 15, 0.82);
+        backdrop-filter: blur(24px) saturate(1.4);
+        border-bottom: 1px solid rgba(0, 229, 255, 0.06);
+        z-index: 1000;
+      }
+
+      .navbar .nav-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        font-size: 1.35rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+
+      .navbar .nav-logo-icon {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--gradient-primary);
+        color: var(--bg-primary);
+        font-size: 1.1rem;
+      }
+
+      .navbar .nav-logo-text {
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .navbar .nav-buttons {
+        display: flex;
+        gap: 12px;
+      }
+
+      .navbar .nav-btn {
+        padding: 10px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.25s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-family: var(--sans);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .navbar .nav-btn-primary {
+        background: var(--gradient-primary);
+        color: var(--bg-primary);
+        font-weight: 700;
+        box-shadow: 0 4px 20px rgba(0, 229, 255, 0.25);
+      }
+
+      .navbar .nav-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--glow);
+      }
+
+      .navbar .nav-btn-outline {
+        background: transparent;
+        color: var(--text);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .navbar .nav-btn-outline:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(0, 229, 255, 0.25);
+        color: var(--white);
+      }
+
+      /* ── Login Container ── */
+      .login-container {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 460px;
+      }
+
+      .login-card {
+        background: var(--bg-card);
+        backdrop-filter: blur(24px) saturate(1.2);
+        border: 1px solid rgba(0, 229, 255, 0.08);
+        border-radius: var(--radius);
+        padding: 48px 40px;
+        box-shadow: var(--shadow-lg);
+        animation: cardReveal 0.6s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .login-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--gradient-primary);
+      }
+
+      @keyframes cardReveal {
+        from {
+          opacity: 0;
+          transform: translateY(24px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .login-header {
+        text-align: center;
+        margin-bottom: 36px;
+      }
+
+      .login-header .logo {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 18px;
+        background: var(--gradient-primary);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: var(--bg-primary);
+        box-shadow: 0 8px 32px rgba(0, 229, 255, 0.25);
+      }
+
+      .login-header h1 {
+        font-size: 1.8rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 8px;
+      }
+
+      .login-header p {
+        font-family: var(--mono);
+        color: var(--text-muted);
+        font-size: 0.82rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+
+      /* ── Auth form overrides ── */
+      .form-group {
+        margin-bottom: 22px;
+        position: relative;
+      }
+
+      .input-icon {
+        position: relative;
+      }
+
+      .input-icon i {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: color 0.25s ease;
+      }
+
+      .input-icon i:hover {
+        color: var(--accent);
+      }
+
+      .password-toggle {
+        cursor: pointer;
+      }
+
+      .remember-forgot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+        font-size: 0.88rem;
+      }
+
+      .remember-me {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-muted);
+        cursor: pointer;
+      }
+
+      .remember-me input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+        accent-color: var(--accent);
+      }
+
+      .forgot-password {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.25s ease;
+      }
+
+      .forgot-password:hover {
+        color: var(--primary-light);
+        text-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
+      }
+
+      /* Auth page button override */
+      .login-card .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 14px 24px;
+        font-size: 0.95rem;
+      }
+
+      .login-card .btn-primary:hover {
+        box-shadow: var(--glow);
+      }
+
+      .register-link {
+        text-align: center;
+        margin-top: 28px;
+        padding-top: 28px;
+        border-top: 1px solid rgba(0, 229, 255, 0.06);
+        color: var(--text-muted);
+        font-size: 0.88rem;
+      }
+
+      .register-link a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.25s ease;
+      }
+
+      .register-link a:hover {
+        color: var(--primary-light);
+        text-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
+      }
+
+      /* Auth loading override */
+      .login-card .loading {
+        display: none;
+        text-align: center;
+        padding: 20px;
+        margin: 0;
+        background: transparent;
+        border: none;
+        backdrop-filter: none;
+      }
+
+      .login-card .loading.show {
+        display: block;
+      }
+
+      .login-card .spinner {
+        width: 40px;
+        height: 40px;
+        border-width: 3px;
+      }
+
+      /* ── Responsive ── */
+      @media (max-width: 768px) {
+        .navbar {
+          padding: 0 20px;
+        }
+        .navbar .nav-btn {
+          padding: 8px 18px;
+          font-size: 0.85rem;
+        }
+        .login-card {
+          padding: 36px 28px;
+        }
+        .login-header h1 {
+          font-size: 1.5rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .navbar .nav-logo-text {
+          display: none;
+        }
+        .login-container {
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+      <a href="index.html" class="nav-logo">
+        <div class="nav-logo-icon"><i class="fas fa-shield-virus"></i></div>
+        <span class="nav-logo-text">ZORBOX</span>
+      </a>
+      <div class="nav-buttons">
+        <a href="login.html" class="nav-btn nav-btn-outline">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </a>
+        <a href="register.html" class="nav-btn nav-btn-primary">
+          <i class="fas fa-user-plus"></i> Register
+        </a>
+      </div>
+    </nav>
+
+    <div class="login-container">
+      <div class="login-card">
+        <div class="login-header">
+          <div class="logo">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <h1>ZORBOX</h1>
+          <p>Secure Authentication Gateway</p>
+        </div>
+        <div id="alert" class="alert"></div>
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label" for="email">
+              <i class="fas fa-envelope"></i>
+              Email Address
+            </label>
+            <div class="input-icon">
+              <input
+                type="email"
+                id="email"
+                class="form-input"
+                placeholder="Enter your email"
+                required
+                autocomplete="email"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="password">
+              <i class="fas fa-lock"></i>
+              Password
+            </label>
+            <div class="input-icon">
+              <input
+                type="password"
+                id="password"
+                class="form-input"
+                placeholder="Enter your password"
+                required
+                autocomplete="current-password"
+              />
+              <i
+                class="fas fa-eye password-toggle"
+                onclick="togglePassword('password')"
+              ></i>
+            </div>
+          </div>
+          <div class="remember-forgot">
+            <label class="remember-me">
+              <input type="checkbox" id="remember" />
+              <span>Remember me</span>
+            </label>
+            <a
+              href="#"
+              class="forgot-password"
+              onclick="handleForgotPassword(event)"
+              >Forgot password?</a
+            >
+          </div>
+          <button type="submit" class="btn btn-primary" id="loginBtn">
+            <i class="fas fa-sign-in-alt"></i>
+            <span>Sign In</span>
+          </button>
+          <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Signing in...</p>
+          </div>
+        </form>
+        <div class="register-link">
+          Don't have an account?
+          <a href="register.html">Create an account</a>
+        </div>
+      </div>
+    </div>
+    <script>
+      const API_BASE = "http://localhost:8000/api";
+      console.log("API_BASE:", API_BASE);
+
+      function togglePassword(inputId) {
+        const input = document.getElementById(inputId);
+        const icon = input.nextElementSibling;
+
+        if (input.type === "password") {
+          input.type = "text";
+          icon.classList.remove("fa-eye");
+          icon.classList.add("fa-eye-slash");
+        } else {
+          input.type = "password";
+          icon.classList.remove("fa-eye-slash");
+          icon.classList.add("fa-eye");
+        }
+      }
+
+      function showAlert(message, type) {
+        const alert = document.getElementById("alert");
+        if (!alert) {
+          console.error("Alert element not found!");
+          alert(message); // Fallback to browser alert
+          return;
+        }
+        alert.textContent = message;
+        alert.className = `alert alert-${type} show`;
+
+        setTimeout(() => {
+          alert.classList.remove("show");
+        }, 5000);
+      }
+
+      // Make handleLogin globally accessible - MUST be defined before DOMContentLoaded
+      window.handleLogin = async function (event) {
+        console.log("========== handleLogin CALLED ==========");
+
+        if (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const rememberInput = document.getElementById("remember");
+        const loginBtn = document.getElementById("loginBtn");
+        const loading = document.getElementById("loading");
+
+        if (!emailInput || !passwordInput) {
+          console.error("Email or password input not found!");
+          showAlert(
+            "Form elements not found. Please refresh the page.",
+            "error",
+          );
+          return;
+        }
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        const remember = rememberInput ? rememberInput.checked : false;
+
+        if (!email || !password) {
+          showAlert("Please enter both email and password", "error");
+          return;
+        }
+
+        if (loginBtn) loginBtn.style.display = "none";
+        if (loading) loading.classList.add("show");
+
+        try {
+          console.log("Sending login request to:", `${API_BASE}/auth/login`);
+
+          const formData = new FormData();
+          formData.append("email", email);
+          formData.append("password", password);
+          formData.append("remember", remember);
+
+          const response = await fetch(`${API_BASE}/auth/login`, {
+            method: "POST",
+            body: formData,
+          });
+
+          console.log("Login response status:", response.status);
+
+          let result;
+          try {
+            result = await response.json();
+            console.log("Login response:", result);
+          } catch (jsonError) {
+            const text = await response.text();
+            console.error("JSON parse error:", text);
+            throw new Error(
+              `Server error: ${response.status} ${response.statusText}`,
+            );
+          }
+
+          if (response.ok) {
+            // Store token if provided
+            if (result.token) {
+              // Store in localStorage
+              localStorage.setItem("auth_token", result.token);
+              console.log(
+                "Token stored in localStorage:",
+                result.token.substring(0, 20) + "...",
+              );
+
+              // Also store in cookie for backend access.
+              // Always use 30-day expiry to match the JWT lifetime so the server
+              // cookie never expires before the localStorage token does.
+              const maxAge = 30 * 24 * 60 * 60; // 30 days
+              document.cookie = `auth_token=${result.token}; path=/; max-age=${maxAge}; SameSite=Lax`;
+              console.log("Token stored in cookie");
+
+              if (remember) {
+                localStorage.setItem("remember_me", "true");
+              }
+
+              // Verify token was stored
+              const storedToken = localStorage.getItem("auth_token");
+              if (!storedToken) {
+                throw new Error("Failed to store authentication token");
+              }
+              console.log("Token verified in localStorage");
+            } else {
+              console.warn("No token in response");
+              throw new Error("No authentication token received from server");
+            }
+
+            showAlert(
+              "Login successful! Redirecting to dashboard...",
+              "success",
+            );
+
+            // Clear any previous session data
+            sessionStorage.removeItem("welcome_shown");
+
+            // Redirect to main page immediately (no delay)
+            console.log("Redirecting to dashboard...");
+            console.log("📍 Current location:", window.location.href);
+            console.log(
+              "📍 Redirecting to:",
+              window.location.origin + "/app.html",
+            );
+
+            // Use replace to prevent back button issues
+            window.location.replace("app.html");
+          } else {
+            const errorMsg =
+              result.detail ||
+              result.message ||
+              `Login failed (${response.status})`;
+            console.error("Login failed:", errorMsg);
+            throw new Error(errorMsg);
+          }
+        } catch (error) {
+          console.error("Login error:", error);
+          let errorMessage =
+            "Login failed. Please check your credentials and try again.";
+
+          if (error.message) {
+            errorMessage = error.message;
+          } else if (
+            error instanceof TypeError &&
+            error.message.includes("fetch")
+          ) {
+            errorMessage =
+              "Network error. Please check your connection and try again.";
+          }
+
+          showAlert(errorMessage, "error");
+        } finally {
+          if (loginBtn) loginBtn.style.display = "flex";
+          if (loading) loading.classList.remove("show");
+        }
+      };
+      function handleForgotPassword(event) {
+        event.preventDefault();
+        const email = document.getElementById("email").value;
+
+        if (!email) {
+          showAlert("Please enter your email address first", "error");
+          return;
+        }
+
+        // TODO: Implement forgot password functionality
+        showAlert("Password reset link will be sent to your email", "success");
+      }
+      // Check if user is already logged in and setup form
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("Login page loaded, checking authentication...");
+
+        // Check if user is already logged in
+        const token = localStorage.getItem("auth_token");
+        if (token) {
+          console.log("Token found, verifying...");
+          // Verify token is still valid
+          fetch(`${API_BASE}/auth/verify`, {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          })
+            .then((response) => {
+              if (response.ok) {
+                console.log(
+                  "Token valid, refreshing cookie and redirecting to dashboard...",
+                );
+                // Refresh the client-side cookie so the server can authenticate
+                // the browser navigation to "/" (browser sends cookies, not headers).
+                const maxAge = 30 * 24 * 60 * 60; // 30 days — matches JWT expiry
+                document.cookie = `auth_token=${token}; path=/; max-age=${maxAge}; SameSite=Lax`;
+                window.location.replace("app.html");
+              } else {
+                console.log("Token invalid, removing...");
+                localStorage.removeItem("auth_token");
+                localStorage.removeItem("remember_me");
+                document.cookie =
+                  "auth_token=; path=/; max-age=0; SameSite=Lax";
+              }
+            })
+            .catch((error) => {
+              console.error("Token verification error:", error);
+              localStorage.removeItem("auth_token");
+              localStorage.removeItem("remember_me");
+              document.cookie = "auth_token=; path=/; max-age=0; SameSite=Lax";
+            });
+        } else {
+          console.log("No token found, staying on login page");
+        }
+
+        // Setup form submit listener - single handler to prevent double-submission
+        const loginForm = document.getElementById("loginForm");
+        if (loginForm) {
+          console.log("Setting up form submit listener...");
+
+          // Ensure submit button triggers form submission
+          const submitBtn = document.getElementById("loginBtn");
+          if (submitBtn) {
+            submitBtn.type = "submit";
+          }
+
+          // Single submit handler on form
+          loginForm.addEventListener("submit", function (e) {
+            console.log("Form submit triggered");
+            e.preventDefault();
+            e.stopPropagation();
+            if (window.handleLogin) {
+              console.log("Calling window.handleLogin...");
+              window.handleLogin(e);
+            } else {
+              console.error("window.handleLogin NOT FOUND!");
+              showAlert(
+                "Login function not available. Please refresh the page.",
+                "error",
+              );
+            }
+          });
+
+          console.log("Form listener setup complete");
+          console.log(
+            "window.handleLogin available:",
+            typeof window.handleLogin,
+          );
+        } else {
+          console.error("Login form not found!");
+        }
+      });
+    </script>
+  </body>
+</html>
